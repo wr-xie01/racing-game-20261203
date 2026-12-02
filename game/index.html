@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crimson Apex — top-down circuit racer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23e33f2e'/%3E%3C/svg%3E">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2c5c28; font-family: system-ui, sans-serif; }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #hud { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-start; padding: 14px 18px; pointer-events: none; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.6); z-index: 5; }
+  #hud .left, #hud .mid, #hud .right { display: flex; flex-direction: column; gap: 2px; }
+  #hud .mid { align-items: center; }
+  #hud .right { align-items: flex-end; }
+  #lap { font-size: 30px; font-weight: 800; letter-spacing: 1px; }
+  #pos { font-size: 26px; font-weight: 800; color: #ffd23e; }
+  #speed { font-size: 34px; font-weight: 800; }
+  #time, #best { font-size: 16px; font-weight: 600; opacity: .95; }
+  #hint { position: fixed; left: 18px; bottom: 14px; color: rgba(255,255,255,.85); font-size: 13px; text-shadow: 0 1px 4px rgba(0,0,0,.7); z-index: 5; pointer-events: none; }
+  #toast { position: fixed; top: 22%; left: 50%; transform: translateX(-50%); font-size: 44px; font-weight: 900; letter-spacing: 4px; color: #ffd23e; text-shadow: 0 3px 12px rgba(0,0,0,.7); opacity: 0; transition: opacity .2s; z-index: 6; pointer-events: none; }
+  #toast.show { opacity: 1; }
+  #countdown { position: fixed; top: 34%; left: 50%; transform: translate(-50%, -50%); font-size: 120px; font-weight: 900; color: #fff; text-shadow: 0 4px 24px rgba(0,0,0,.8); opacity: 0; z-index: 6; pointer-events: none; }
+  #countdown.show { opacity: 1; }
+  .screen { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; background: rgba(8, 12, 8, .62); color: #fff; text-align: center; z-index: 10; }
+  .screen.show { display: flex; }
+  .screen h1 { font-size: 64px; margin: 0 0 8px; letter-spacing: 6px; color: #ff5a45; text-shadow: 0 4px 20px rgba(0,0,0,.8); }
+  .screen h2 { font-size: 40px; margin: 0 0 10px; letter-spacing: 3px; }
+  .screen p { font-size: 18px; margin: 6px 0; opacity: .92; max-width: 560px; line-height: 1.5; }
+  .screen .keys { font-size: 15px; opacity: .8; margin-top: 14px; }
+  .screen .cta { margin-top: 22px; font-size: 20px; font-weight: 700; color: #ffd23e; }
+  #done-pos { font-size: 56px; font-weight: 900; color: #ffd23e; margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Crimson Apex: a top-down circuit racer. Drive 3 laps, beat the two rivals."></canvas>
+<p id="status" role="status" aria-live="polite"></p>
+<div id="hud">
+  <div class="left"><span id="lap">LAP 1/3</span><span id="time">00:00.000</span></div>
+  <div class="mid"><span id="best">BEST --:--.---</span></div>
+  <div class="right"><span id="pos">3rd</span><span id="speed">0 km/h</span></div>
+</div>
+<div id="hint">↑ accelerate &nbsp;·&nbsp; ↓ brake / reverse &nbsp;·&nbsp; ← → steer &nbsp;·&nbsp; P pause &nbsp;·&nbsp; R restart</div>
+<div id="toast"></div>
+<div id="countdown"></div>
+<div id="screen-title" class="screen">
+  <h1>CRIMSON APEX</h1>
+  <p>Three laps around a fast club circuit. You start last on the grid — chase down the blue and yellow rivals, keep it on the asphalt, and take the chequered flag.</p>
+  <p id="title-best"></p>
+  <p class="keys">↑ / W accelerate &nbsp;·&nbsp; ↓ / S brake &amp; reverse &nbsp;·&nbsp; ← → / A D steer &nbsp;·&nbsp; P pause &nbsp;·&nbsp; R restart</p>
+  <p class="cta">Press Enter to race</p>
+</div>
+<div id="screen-pause" class="screen">
+  <h2>PAUSED</h2>
+  <p class="cta">P or Enter to resume &nbsp;·&nbsp; R to restart</p>
+</div>
+<div id="screen-done" class="screen">
+  <div id="done-pos">1st — YOU WIN</div>
+  <p id="done-time"></p>
+  <p id="done-best"></p>
+  <p class="cta">Press R or Enter to race again</p>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
