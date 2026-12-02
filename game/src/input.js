@@ -1,52 +1,53 @@
-// Keyboard input: held keys for driving, edge-triggered actions.
-export const ACTION_CONFIRM = 1;
-export const ACTION_PAUSE = 2;
-export const ACTION_RESTART = 4;
-
-const KEYMAP = {
-  ArrowUp: 'up', KeyW: 'up',
-  ArrowDown: 'down', KeyS: 'down',
-  ArrowLeft: 'left', KeyA: 'left',
-  ArrowRight: 'right', KeyD: 'right',
-  Enter: 'confirm', Space: 'confirm',
-  KeyP: 'pause', Escape: 'pause',
-  KeyR: 'restart',
-};
-
+// Keyboard: arrows/WASD to drive, Enter to start, P/Esc to pause, R to restart.
+// The driving state is polled each step; the action keys fire a callback.
 export function createInput() {
-  const held = new Set();
-  let actions = 0;
-  function onDown(event) {
-    const key = KEYMAP[event.code];
-    if (!key) return;
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(event.code)) event.preventDefault();
-    if (!event.repeat) {
-      if (key === 'confirm') actions |= ACTION_CONFIRM;
-      if (key === 'pause') actions |= ACTION_PAUSE;
-      if (key === 'restart') actions |= ACTION_RESTART;
-    }
-    held.add(key);
+  const down = new Set();
+  let onAction = null;
+
+  const DRIVE = {
+    ArrowUp: 'up', KeyW: 'up',
+    ArrowDown: 'down', KeyS: 'down',
+    ArrowLeft: 'left', KeyA: 'left',
+    ArrowRight: 'right', KeyD: 'right',
+  };
+
+  function isDown(...codes) {
+    return codes.some((c) => down.has(c));
   }
-  function onUp(event) {
-    const key = KEYMAP[event.code];
-    if (key) held.delete(key);
+
+  function read() {
+    return {
+      throttle: isDown('ArrowUp', 'KeyW') ? 1 : 0,
+      brake: isDown('ArrowDown', 'KeyS') ? 1 : 0,
+      steer: (isDown('ArrowLeft', 'KeyA') ? -1 : 0) + (isDown('ArrowRight', 'KeyD') ? 1 : 0),
+    };
   }
-  window.addEventListener('keydown', onDown);
-  window.addEventListener('keyup', onUp);
+
+  function onKeyDown(e) {
+    if (DRIVE[e.code] || e.code === 'Space') e.preventDefault();
+    if (e.repeat) return;
+    down.add(e.code);
+    if (onAction) onAction(e.code);
+  }
+
+  function onKeyUp(e) {
+    down.delete(e.code);
+  }
+
+  function onBlur() {
+    down.clear();
+  }
+
   return {
-    /** Driving input for this frame: throttle/brake 0..1, steer -1..1. */
-    drive() {
-      return {
-        throttle: held.has('up') ? 1 : 0,
-        brake: held.has('down') ? 1 : 0,
-        steer: (held.has('left') ? -1 : 0) + (held.has('right') ? 1 : 0),
-      };
+    read,
+    isDown,
+    set onAction(fn) {
+      onAction = fn;
     },
-    /** Actions pressed since the last call (edge-triggered). */
-    takeActions() {
-      const a = actions;
-      actions = 0;
-      return a;
+    attach() {
+      window.addEventListener('keydown', onKeyDown);
+      window.addEventListener('keyup', onKeyUp);
+      window.addEventListener('blur', onBlur);
     },
   };
 }

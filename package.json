@@ -1,1 +1,1 @@
-{"description":"Crimson Apex — an original 2D top-down circuit racing game (make.fun best-racing-game-20261202-2000 entry)","engines":{"node":">=22"},"name":"crimson-apex","private":true,"scripts":{"build":"mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts","serve":"node serve.ts"},"type":"module","version":"1.0.0"}
+{"description":"Crimson Apex — an original 2D top-down circuit racer for the make.fun best racing game bounty.","name":"crimson-apex","private":true,"type":"module","version":"1.0.0"}
